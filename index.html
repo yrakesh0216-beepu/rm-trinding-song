@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" style="background:#0E0E10;color:#F4F4F5;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Trinding Song App – Global & Bhojpuri Trending Music</title>
+    <meta name="description" content="Stream trending 2026–2027 Bhojpuri hits, India and Global Top Charts, download studio beats, and create viral Instagram reels with Trinding Song App (RM)." />
+    <meta name="author" content="Dipu Yadav" />
+    <meta property="og:site_name" content="Trinding Song App" />
+    <meta property="og:title" content="Trinding Song App – Global & Bhojpuri Trending Music" />
+    <meta property="og:description" content="Stream trending 2026–2027 Bhojpuri hits, India and Global Top Charts, and share viral music cards worldwide with RM." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/pwa-512x512.png?v=4" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Trinding Song App – Global & Bhojpuri Trending Music" />
+    <meta name="twitter:description" content="Stream trending 2026–2027 Bhojpuri hits, India and Global Top Charts, and share viral music cards worldwide with RM." />
+    <meta name="twitter:image" content="/pwa-512x512.png?v=4" />
+    <meta name="theme-color" content="#07183B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TrindingSong" />
+    <link rel="icon" type="image/png" href="/pwa-192x192.png?v=4" />
+    <link rel="alternate icon" type="image/svg+xml" href="/icon.svg?v=4" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Trinding Song App",
+        "alternateName": "RM Music",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "All",
+        "description": "Stream trending 2026-2027 Bhojpuri hits, India and international top charts, download beats, and share viral Instagram music cards worldwide.",
+        "author": {
+          "@type": "Person",
+          "name": "Dipu Yadav"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-[#0E0E10] text-[#F4F4F5] antialiased selection:bg-[#0095FF]/30 selection:text-white">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E0E10;color:#F4F4F5;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;">
+        <img src="/pwa-192x192.png?v=4" alt="RM Logo" width="68" height="68" style="border-radius:16px;box-shadow:0 8px 28px rgba(0,136,255,0.28);" />
+        <p style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.01em;">Trinding Song App</p>
+        <button id="rm-fresh-btn" type="button" hidden style="margin-top:6px;padding:10px 20px;border-radius:10px;border:0;background:#0088FF;color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Open App Fresh</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var FLAG = 'rm_boot_recovered_v1';
+        var isDevHost =
+          location.hostname.indexOf('ais-dev-') !== -1 ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1';
+        if (isDevHost && 'serviceWorker' in navigator) {
+          try {
+            navigator.serviceWorker
+              .getRegistrations()
+              .then(function (regs) {
+                var removed = false;
+                var tasks = [];
+                regs.forEach(function (r) {
+                  var url = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
+                  if (!url || url.indexOf('dev-sw') !== -1) {
+                    tasks.push(r.unregister().catch(function () { return false; }));
+                    removed = true;
+                  }
+                });
+                if (removed && 'caches' in window) {
+                  tasks.push(
+                    caches
+                      .keys()
+                      .then(function (keys) {
+                        return Promise.all(
+                          keys.map(function (k) {
+                            if (k.indexOf('workbox-precache') !== -1) {
+                              return caches.delete(k).catch(function () { return false; });
+                            }
+                            return false;
+                          }),
+                        );
+                      })
+                      .catch(function () {}),
+                  );
+                }
+                return Promise.all(tasks).then(function () {
+                  if (removed) {
+                    var already = false;
+                    try {
+                      already = sessionStorage.getItem(FLAG) === '1';
+                      if (!already) sessionStorage.setItem(FLAG, '1');
+                    } catch (e) {}
+                    if (!already) window.location.reload();
+                  }
+                });
+              })
+              .catch(function () {});
+          } catch (e) {}
+        }
+        function resetAndReload() {
+          var clean = Promise.resolve();
+          try {
+            if ('caches' in window) {
+              clean = clean.then(function () {
+                return caches
+                  .keys()
+                  .then(function (keys) {
+                    return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                  })
+                  .catch(function () {});
+              });
+            }
+            if ('serviceWorker' in navigator) {
+              clean = clean.then(function () {
+                return navigator.serviceWorker
+                  .getRegistrations()
+                  .then(function (regs) {
+                    return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                  })
+                  .catch(function () {});
+              });
+            }
+          } catch (e) {}
+          clean.finally(function () {
+            window.location.reload();
+          });
+        }
+        var btn = document.getElementById('rm-fresh-btn');
+        if (btn) btn.addEventListener('click', resetAndReload);
+        window.setTimeout(function () {
+          if (window.__RM_MOUNTED__) return;
+          var retryBtn = document.getElementById('rm-fresh-btn');
+          if (retryBtn) retryBtn.hidden = false;
+        }, 8000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "Song": {
+      "title": "Song",
+      "description": "A public trending or user-published song metadata document.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Bhojpuri",
+            "Hindi Lo-Fi",
+            "Punjabi Beat",
+            "Desi Pop",
+            "Late Night",
+            "Acoustic",
+            "Party Mix",
+            "Custom"
+          ]
+        },
+        "mood": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bpm": {
+          "type": "integer"
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "hookLine": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "hashtags": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverTheme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "audioSourceType": {
+          "type": "string",
+          "enum": ["preset", "url"]
+        },
+        "audioPreset": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "likesCount": {
+          "type": "integer"
+        },
+        "playsCount": {
+          "type": "integer"
+        },
+        "sharesCount": {
+          "type": "integer"
+        },
+        "downloadsCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artist",
+        "category",
+        "mood",
+        "bpm",
+        "durationSec",
+        "hookLine",
+        "hashtags",
+        "coverUrl",
+        "coverTheme",
+        "audioSourceType",
+        "audioPreset",
+        "audioUrl",
+        "ownerId",
+        "ownerName",
+        "likesCount",
+        "playsCount",
+        "sharesCount",
+        "downloadsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedSong": {
+      "title": "SavedSong",
+      "description": "A user's private saved or liked song bookmark.",
+      "type": "object",
+      "properties": {
+        "songId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["songId", "title", "artist", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Publicly readable catalog of user-published trending songs with owner-scoped edits/deletes and strictly bounded counter increments."
+    },
+    "/users/{userId}/savedSongs/{songId}": {
+      "schema": { "$ref": "#/entities/SavedSong" },
+      "description": "Private per-user saved/favorite song references isolated by owner UID."
+    }
+  }
+}

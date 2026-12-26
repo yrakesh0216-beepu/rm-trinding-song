@@ -1,0 +1,6 @@
+{
+  "name": "Trinding Song App",
+  "description": "Trending song library to add songs, play music, download audio, share with friends, and create Instagram story and post cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
