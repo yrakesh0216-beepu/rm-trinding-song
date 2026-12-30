@@ -134,21 +134,6 @@ interface LatestSearchFeed {
   baseLikes: number;
 }
 
-const MONTH_NAMES = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-];
-
 export function getTodayDayKey(now = Date.now()): string {
   const d = new Date(now);
   const y = d.getFullYear();
@@ -157,82 +142,100 @@ export function getTodayDayKey(now = Date.now()): string {
   return `${y}-${m}-${day}`;
 }
 
+const MAX_RECENT_AGE_MS = 1000 * 60 * 60 * 24 * 540;
+
 function buildLatestReleaseFeeds(now: number): LatestSearchFeed[] {
-  const d = new Date(now);
-  const year = d.getFullYear();
-  const month = MONTH_NAMES[d.getMonth()] || 'latest';
+  const year = new Date(now).getFullYear();
   return [
     {
-      id: 'viral-india-daily',
-      term: `viral song india ${year}`,
-      label: 'Daily Viral India',
+      id: 'pawan-singh-new',
+      term: 'Pawan Singh',
+      label: 'Pawan Singh New',
+      category: 'Bhojpuri',
+      limit: 15,
+      basePlays: 68600,
+      baseLikes: 7400,
+    },
+    {
+      id: 'khesari-new',
+      term: 'Khesari Lal Yadav',
+      label: 'Khesari Lal New',
+      category: 'Bhojpuri',
+      limit: 15,
+      basePlays: 68400,
+      baseLikes: 7350,
+    },
+    {
+      id: 'shilpi-raj-new',
+      term: 'Shilpi Raj',
+      label: 'Shilpi Raj New',
+      category: 'Bhojpuri',
+      limit: 15,
+      basePlays: 68000,
+      baseLikes: 7300,
+    },
+    {
+      id: 'pramod-premi-new',
+      term: 'Pramod Premi Yadav',
+      label: 'Bhojpuri Viral',
+      category: 'Bhojpuri',
+      limit: 10,
+      basePlays: 66800,
+      baseLikes: 7150,
+    },
+    {
+      id: 'arijit-hindi-new',
+      term: 'Arijit Singh',
+      label: 'Hindi Trending',
+      category: 'Desi Pop',
+      limit: 15,
+      basePlays: 67800,
+      baseLikes: 7260,
+    },
+    {
+      id: 'anuv-jasmine-new',
+      term: 'Jasmine Sandlas',
+      label: 'IG Reel Viral',
       category: 'Party Mix',
-      limit: 14,
-      basePlays: 65500,
-      baseLikes: 7050,
+      limit: 12,
+      basePlays: 67400,
+      baseLikes: 7200,
+    },
+    {
+      id: 'karan-aujla-new',
+      term: 'Karan Aujla',
+      label: 'Punjabi Viral',
+      category: 'Punjabi Beat',
+      limit: 15,
+      basePlays: 67200,
+      baseLikes: 7180,
+    },
+    {
+      id: 'diljit-new',
+      term: 'Diljit Dosanjh',
+      label: 'Diljit Viral',
+      category: 'Punjabi Beat',
+      limit: 12,
+      basePlays: 66500,
+      baseLikes: 7100,
     },
     {
       id: 'bhojpuri-latest',
       term: `bhojpuri ${year}`,
       label: 'Latest Bhojpuri',
       category: 'Bhojpuri',
-      limit: 18,
-      basePlays: 64500,
-      baseLikes: 6900,
-    },
-    {
-      id: 'bhojpuri-fresh',
-      term: `bhojpuri new song ${month} ${year}`,
-      label: 'New Bhojpuri',
-      category: 'Bhojpuri',
-      limit: 14,
-      basePlays: 63000,
-      baseLikes: 6650,
-    },
-    {
-      id: 'hindi-viral-month',
-      term: `trending hindi ${month} ${year}`,
-      label: 'Trending Hindi',
-      category: 'Desi Pop',
-      limit: 14,
-      basePlays: 61800,
-      baseLikes: 6500,
-    },
-    {
-      id: 'hindi-latest',
-      term: `bollywood new song ${year}`,
-      label: 'New Hindi Hit',
-      category: 'Desi Pop',
-      limit: 14,
-      basePlays: 60200,
-      baseLikes: 6320,
-    },
-    {
-      id: 'punjabi-viral',
-      term: `punjabi viral song ${year}`,
-      label: 'Viral Punjabi',
-      category: 'Punjabi Beat',
-      limit: 12,
-      basePlays: 59000,
-      baseLikes: 6150,
-    },
-    {
-      id: 'punjabi-latest',
-      term: `punjabi ${year}`,
-      label: 'New Punjabi Beat',
-      category: 'Punjabi Beat',
-      limit: 12,
-      basePlays: 58000,
-      baseLikes: 6000,
+      limit: 15,
+      basePlays: 65800,
+      baseLikes: 7000,
     },
     {
       id: 'haryanvi-latest',
-      term: `haryanvi ${year}`,
-      label: 'Trending Haryanvi',
+      term: 'Sapna Choudhary',
+      label: 'Haryanvi New',
       category: 'Desi Pop',
-      limit: 12,
-      basePlays: 57500,
-      baseLikes: 5950,
+      limit: 10,
+      basePlays: 64500,
+      baseLikes: 6850,
     },
   ];
 }
@@ -248,7 +251,7 @@ const COVER_THEMES: CoverThemeId[] = [
   'espresso',
 ];
 
-const CACHE_KEY = 'trinding_song_app_live_chart_v6';
+const CACHE_KEY = 'trinding_song_app_live_chart_v7';
 const CACHE_TTL_MS = 1000 * 60 * 15;
 const FAILURE_BACKOFF_MS = 1000 * 30;
 
@@ -422,11 +425,18 @@ async function fetchLatestReleaseFeed(feed: LatestSearchFeed, now: number): Prom
     if (!res.ok) return [];
     const data = (await res.json()) as ItunesSearchResponse;
     const items = Array.isArray(data.results) ? data.results : [];
-    const sorted = [...items].sort((a, b) => {
-      const ta = a.releaseDate ? Date.parse(a.releaseDate) || 0 : 0;
-      const tb = b.releaseDate ? Date.parse(b.releaseDate) || 0 : 0;
-      return tb - ta;
-    });
+    const sorted = [...items]
+      .filter((item) => {
+        if (!item.releaseDate) return false;
+        const ms = Date.parse(item.releaseDate);
+        return Number.isFinite(ms) && now - ms <= MAX_RECENT_AGE_MS;
+      })
+      .sort((a, b) => {
+        const ta = a.releaseDate ? Date.parse(a.releaseDate) || 0 : 0;
+        const tb = b.releaseDate ? Date.parse(b.releaseDate) || 0 : 0;
+        return tb - ta;
+      })
+      .slice(0, 6);
 
     const mapped: Song[] = [];
     sorted.forEach((item, idx) => {
@@ -455,7 +465,7 @@ async function fetchLatestReleaseFeed(feed: LatestSearchFeed, now: number): Prom
         audioSourceType: 'url',
         audioPreset: 'desi-bass',
         audioUrl: previewUrl,
-        ownerId: 'daily-viral-feed',
+        ownerId: 'live-india-chart',
         ownerName: feed.label,
         likesCount: Math.max(800, feed.baseLikes - idx * 240),
         playsCount: Math.max(6000, feed.basePlays - idx * 2200),
