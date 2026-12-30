@@ -1,4 +1,4 @@
-import type { CoverThemeId, Song } from '../types/song';
+ import type { CoverThemeId, Song } from '../types/song';
 
 interface ItunesFeedLink {
   attributes?: {
@@ -134,34 +134,87 @@ interface LatestSearchFeed {
   baseLikes: number;
 }
 
-function buildLatestReleaseFeeds(year: number): LatestSearchFeed[] {
+const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];
+
+export function getTodayDayKey(now = Date.now()): string {
+  const d = new Date(now);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function buildLatestReleaseFeeds(now: number): LatestSearchFeed[] {
+  const d = new Date(now);
+  const year = d.getFullYear();
+  const month = MONTH_NAMES[d.getMonth()] || 'latest';
   return [
+    {
+      id: 'viral-india-daily',
+      term: `viral song india ${year}`,
+      label: 'Daily Viral India',
+      category: 'Party Mix',
+      limit: 14,
+      basePlays: 65500,
+      baseLikes: 7050,
+    },
     {
       id: 'bhojpuri-latest',
       term: `bhojpuri ${year}`,
       label: 'Latest Bhojpuri',
       category: 'Bhojpuri',
       limit: 18,
-      basePlays: 64000,
-      baseLikes: 6800,
+      basePlays: 64500,
+      baseLikes: 6900,
     },
     {
       id: 'bhojpuri-fresh',
-      term: 'bhojpuri new song',
+      term: `bhojpuri new song ${month} ${year}`,
       label: 'New Bhojpuri',
       category: 'Bhojpuri',
-      limit: 12,
-      basePlays: 62500,
-      baseLikes: 6600,
+      limit: 14,
+      basePlays: 63000,
+      baseLikes: 6650,
+    },
+    {
+      id: 'hindi-viral-month',
+      term: `trending hindi ${month} ${year}`,
+      label: 'Trending Hindi',
+      category: 'Desi Pop',
+      limit: 14,
+      basePlays: 61800,
+      baseLikes: 6500,
     },
     {
       id: 'hindi-latest',
-      term: `hindi ${year}`,
+      term: `bollywood new song ${year}`,
       label: 'New Hindi Hit',
       category: 'Desi Pop',
       limit: 14,
-      basePlays: 60000,
-      baseLikes: 6300,
+      basePlays: 60200,
+      baseLikes: 6320,
+    },
+    {
+      id: 'punjabi-viral',
+      term: `punjabi viral song ${year}`,
+      label: 'Viral Punjabi',
+      category: 'Punjabi Beat',
+      limit: 12,
+      basePlays: 59000,
+      baseLikes: 6150,
     },
     {
       id: 'punjabi-latest',
@@ -184,7 +237,7 @@ function buildLatestReleaseFeeds(year: number): LatestSearchFeed[] {
   ];
 }
 
-const MAX_RETAINED_LIVE_SONGS = 150;
+const MAX_RETAINED_LIVE_SONGS = 220;
 
 const COVER_THEMES: CoverThemeId[] = [
   'indigo',
@@ -195,15 +248,24 @@ const COVER_THEMES: CoverThemeId[] = [
   'espresso',
 ];
 
-const CACHE_KEY = 'trinding_song_app_live_chart_v5';
-const CACHE_TTL_MS = 1000 * 60 * 15; // 15 minutes — keeps charts fresh without rate-limiting phones
-const FAILURE_BACKOFF_MS = 1000 * 30; // 30s cooldown after failed network sync
+const CACHE_KEY = 'trinding_song_app_live_chart_v6';
+const CACHE_TTL_MS = 1000 * 60 * 15;
+const FAILURE_BACKOFF_MS = 1000 * 30;
 
-let inFlightFetch: Promise<{ songs: Song[]; fetchedAt: number; fromCache: boolean }> | null = null;
+export interface LiveFeedResult {
+  songs: Song[];
+  fetchedAt: number;
+  fromCache: boolean;
+  dayKey: string;
+  addedCount: number;
+}
+
+let inFlightFetch: Promise<LiveFeedResult> | null = null;
 let lastFailedAt = 0;
 
 interface CachedChart {
   fetchedAt: number;
+  dayKey?: string;
   songs: Song[];
 }
 
@@ -227,16 +289,21 @@ function readCache(): CachedChart | null {
     if (!parsed || !Array.isArray(parsed.songs)) return null;
     const clean = parsed.songs.filter(isValidCachedSong);
     if (clean.length === 0) return null;
-    return { fetchedAt: Number(parsed.fetchedAt) || 0, songs: clean };
+    return {
+      fetchedAt: Number(parsed.fetchedAt) || 0,
+      dayKey: typeof parsed.dayKey === 'string' ? parsed.dayKey : undefined,
+      songs: clean,
+    };
   } catch {
     return null;
   }
 }
 
-function writeCache(songs: Song[]) {
+function writeCache(songs: Song[], dayKey: string) {
   try {
     const payload: CachedChart = {
       fetchedAt: Date.now(),
+      dayKey,
       songs,
     };
     localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
@@ -378,17 +445,17 @@ async function fetchLatestReleaseFeed(feed: LatestSearchFeed, now: number): Prom
         title: title.slice(0, 120),
         artist: artist.slice(0, 80),
         category: feed.category,
-        mood: `${feed.label} · New`,
+        mood: `${feed.label} · Daily New`,
         bpm: 120,
         durationSec: 30,
-        hookLine: `${feed.label} — fresh release trending straight into RM App.`,
-        hashtags: `#NewRelease #Trending${yearTag} #${feed.category.replace(/\s+/g, '')} #RMApp`,
+        hookLine: `${feed.label} — har din ka naya trending & viral release seedha RM App mein.`,
+        hashtags: `#DailyViral #NewRelease #Trending${yearTag} #${feed.category.replace(/\s+/g, '')} #RMApp`,
         coverUrl,
         coverTheme: COVER_THEMES[idx % COVER_THEMES.length],
         audioSourceType: 'url',
         audioPreset: 'desi-bass',
         audioUrl: previewUrl,
-        ownerId: 'live-india-chart',
+        ownerId: 'daily-viral-feed',
         ownerName: feed.label,
         likesCount: Math.max(800, feed.baseLikes - idx * 240),
         playsCount: Math.max(6000, feed.basePlays - idx * 2200),
@@ -408,36 +475,61 @@ async function fetchLatestReleaseFeed(feed: LatestSearchFeed, now: number): Prom
 
 export async function fetchLiveIndiaTrendingSongs(
   options: { forceRefresh?: boolean; limit?: number } = {},
-): Promise<{ songs: Song[]; fetchedAt: number; fromCache: boolean }> {
+): Promise<LiveFeedResult> {
   const { forceRefresh = false } = options;
+  const nowCheck = Date.now();
+  const todayKey = getTodayDayKey(nowCheck);
   const cached = readCache();
-  if (!forceRefresh && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS && cached.songs.length > 0) {
-    return { songs: cached.songs, fetchedAt: cached.fetchedAt, fromCache: true };
+  const isSameDay = cached?.dayKey === todayKey;
+
+  if (
+    !forceRefresh &&
+    cached &&
+    isSameDay &&
+    nowCheck - cached.fetchedAt < CACHE_TTL_MS &&
+    cached.songs.length > 0
+  ) {
+    return {
+      songs: cached.songs,
+      fetchedAt: cached.fetchedAt,
+      fromCache: true,
+      dayKey: todayKey,
+      addedCount: 0,
+    };
   }
 
-  // Avoid hammering external chart servers immediately after a failed attempt
-  if (!forceRefresh && lastFailedAt > 0 && Date.now() - lastFailedAt < FAILURE_BACKOFF_MS) {
+  if (!forceRefresh && lastFailedAt > 0 && nowCheck - lastFailedAt < FAILURE_BACKOFF_MS) {
     if (cached && cached.songs.length > 0) {
-      return { songs: cached.songs, fetchedAt: cached.fetchedAt, fromCache: true };
+      return {
+        songs: cached.songs,
+        fetchedAt: cached.fetchedAt,
+        fromCache: true,
+        dayKey: cached.dayKey || todayKey,
+        addedCount: 0,
+      };
     }
   }
 
-  // Reuse an already-running network fetch so multiple callers never double-fire requests
   if (inFlightFetch) {
     return inFlightFetch;
   }
 
-  const run = async (): Promise<{ songs: Song[]; fetchedAt: number; fromCache: boolean }> => {
+  const run = async (): Promise<LiveFeedResult> => {
     const now = Date.now();
-    const currentYear = new Date(now).getFullYear();
-    const latestFeeds = buildLatestReleaseFeeds(currentYear);
+    const dayKey = getTodayDayKey(now);
+    const latestFeeds = buildLatestReleaseFeeds(now);
     const [chartSettled, searchSettled] = await Promise.all([
       Promise.allSettled(INTERNATIONAL_CHARTS.map((meta) => fetchSingleCountryChart(meta, now))),
       Promise.allSettled(latestFeeds.map((feed) => fetchLatestReleaseFeed(feed, now))),
     ]);
 
+    const prevKeySet = new Set<string>(
+      (cached?.songs || []).map((s) => `${s.title.toLowerCase()}::${s.artist.toLowerCase()}`),
+    );
+
     const combined: Song[] = [];
     const seenTitleArtist = new Set<string>();
+    let addedCount = 0;
 
     for (const result of [...chartSettled, ...searchSettled]) {
       if (result.status !== 'fulfilled') continue;
@@ -445,6 +537,9 @@ export async function fetchLiveIndiaTrendingSongs(
         const key = `${song.title.toLowerCase()}::${song.artist.toLowerCase()}`;
         if (!seenTitleArtist.has(key)) {
           seenTitleArtist.add(key);
+          if (!prevKeySet.has(key)) {
+            addedCount += 1;
+          }
           combined.push(song);
         }
       }
@@ -453,14 +548,19 @@ export async function fetchLiveIndiaTrendingSongs(
     if (combined.length === 0) {
       lastFailedAt = Date.now();
       if (cached && cached.songs.length > 0) {
-        return { songs: cached.songs, fetchedAt: cached.fetchedAt, fromCache: true };
+        return {
+          songs: cached.songs,
+          fetchedAt: cached.fetchedAt,
+          fromCache: true,
+          dayKey: cached.dayKey || dayKey,
+          addedCount: 0,
+        };
       }
       throw new Error('Could not reach live international charts.');
     }
 
     lastFailedAt = 0;
 
-    // Merge recently discovered cached songs so fresh releases stay available across refreshes
     if (cached && cached.songs.length > 0) {
       for (const prev of cached.songs) {
         if (combined.length >= MAX_RETAINED_LIVE_SONGS) break;
@@ -472,8 +572,8 @@ export async function fetchLiveIndiaTrendingSongs(
       }
     }
 
-    writeCache(combined);
-    return { songs: combined, fetchedAt: now, fromCache: false };
+    writeCache(combined, dayKey);
+    return { songs: combined, fetchedAt: now, fromCache: false, dayKey, addedCount };
   };
 
   inFlightFetch = run().finally(() => {
@@ -483,7 +583,9 @@ export async function fetchLiveIndiaTrendingSongs(
   return inFlightFetch;
 }
 
-export function getCachedLiveSongs(): { songs: Song[]; fetchedAt: number } | null {
+export function getCachedLiveSongs(): { songs: Song[]; fetchedAt: number; dayKey?: string } | null {
   const cached = readCache();
-  return cached ? { songs: cached.songs, fetchedAt: cached.fetchedAt } : null;
+  return cached
+    ? { songs: cached.songs, fetchedAt: cached.fetchedAt, dayKey: cached.dayKey }
+    : null;
 }
